@@ -1,0 +1,130 @@
+# ==========================
+
+# Python
+
+# ==========================
+
+**pycache**/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+
+venv/
+.venv/
+env/
+ENV/
+
+# Distribution / Packaging
+
+build/
+dist/
+*.egg-info/
+
+# ==========================
+
+# Environment Files
+
+# ==========================
+
+.env
+.env.*
+!.env.example
+
+# ==========================
+
+# IDEs
+
+# ==========================
+
+.vscode/
+.idea/
+
+# ==========================
+
+# OS Files
+
+# ==========================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================
+
+# Logs
+
+# ==========================
+
+*.log
+logs/
+*.out
+
+# ==========================
+
+# Docker
+
+# ==========================
+
+docker-data/
+docker-volumes/
+
+# ==========================
+
+# Kafka / Flink Runtime Files
+
+# ==========================
+
+kafka-logs/
+flink-checkpoints/
+flink-savepoints/
+
+# ==========================
+
+# Temporary Files
+
+# ==========================
+
+tmp/
+temp/
+*.tmp
+
+# ==========================
+
+# Jupyter
+
+# ==========================
+
+.ipynb_checkpoints/
+
+# ==========================
+
+# Test Artifacts
+
+# ==========================
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================
+
+# Secrets / Credentials
+
+# ==========================
+
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+
+# ==========================
+
+# Local Database Files
+
+# ==========================
+
+*.db
+*.sqlite
+*.sqlite3

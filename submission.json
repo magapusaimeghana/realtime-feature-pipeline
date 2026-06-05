@@ -1,0 +1,11 @@
+{
+  "name": "realtime-feature-pipeline",
+  "entrypoint": "docker-compose.yml",
+  "dashboard_url": "http://localhost:8501",
+  "topics": [
+    "user-events",
+    "content-metadata",
+    "feature-store",
+    "flink-metrics"
+  ]
+}

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="utf-8">
+
+    <title>
+        Real-Time Feature Dashboard
+    </title>
+
+    <style>
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            margin: 30px;
+
+            background: #f5f5f5;
+        }
+
+        .card {
+
+            background: white;
+
+            padding: 20px;
+
+            margin-bottom: 20px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 2px 6px rgba(
+                    0,0,0,0.1
+                );
+        }
+
+        input {
+
+            padding: 10px;
+
+            width: 250px;
+
+            font-size: 16px;
+        }
+
+        button {
+
+            padding: 10px;
+
+            cursor: pointer;
+        }
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+
+            border: 1px solid #ddd;
+
+            padding: 10px;
+        }
+
+        th {
+
+            background: #f0f0f0;
+        }
+
+        h1 {
+
+            color: #333;
+        }
+
+        .metric {
+
+            font-size: 18px;
+
+            margin-bottom: 10px;
+        }
+
+        .status {
+
+            color: green;
+
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>
+ Real-Time Feature Store Dashboard
+</h1>
+
+<div class="card">
+
+    <h2>
+        Entity Viewer
+    </h2>
+
+    <input
+        id="entityInput"
+        placeholder="Enter user_id"
+        value="user_1"
+    >
+
+    <button
+        onclick="loadEntity()"
+    >
+        Search
+    </button>
+
+</div>
+
+<div class="card">
+
+    <h2>
+        Features
+    </h2>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>
+                    Feature
+                </th>
+
+                <th>
+                    Value
+                </th>
+
+                <th>
+                    Computed At
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="featureTable">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="card">
+
+    <h2>
+        Feature Freshness
+    </h2>
+
+    <div id="freshness">
+
+        Loading...
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>
+        Pipeline Metrics
+    </h2>
+
+    <div
+        class="metric"
+        id="lastUpdate"
+    ></div>
+
+    <div
+        class="metric"
+        id="lateEvents"
+    ></div>
+
+    <div
+        class="metric"
+        id="watermark"
+    ></div>
+
+    <div
+        class="metric"
+        id="watermarkLag"
+    ></div>
+
+</div>
+
+<div class="card">
+
+    <h2>
+        Dashboard Status
+    </h2>
+
+    <div
+        class="status"
+        id="status"
+    >
+        Connecting...
+    </div>
+
+</div>
+
+<script>
+
+let currentEntity = "user_1";
+
+function loadEntity() {
+
+    currentEntity =
+        document
+            .getElementById(
+                "entityInput"
+            )
+            .value;
+
+    fetch(
+        `/api/entity/${currentEntity}`
+    )
+
+    .then(
+        response => response.json()
+    )
+
+    .then(data => {
+
+        const table =
+            document
+                .getElementById(
+                    "featureTable"
+                );
+
+        table.innerHTML = "";
+
+        const features =
+            data.features;
+
+        for (
+            const featureName
+            in features
+        ) {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+            row.innerHTML = `
+                <td>${featureName}</td>
+                <td>${features[featureName].value}</td>
+                <td>${features[featureName].computed_at}</td>
+            `;
+
+            table.appendChild(
+                row
+            );
+        }
+
+    });
+
+    loadFreshness();
+}
+
+function loadFreshness() {
+
+    fetch(
+        `/api/freshness/${currentEntity}`
+    )
+
+    .then(
+        response => response.json()
+    )
+
+    .then(data => {
+
+        let html = "";
+
+        for (
+            const feature
+            in data
+        ) {
+
+            html += `
+                <div>
+                ${feature}
+                :
+                ${data[feature]}
+                sec
+                </div>
+            `;
+        }
+
+        document
+            .getElementById(
+                "freshness"
+            )
+            .innerHTML = html;
+    });
+}
+
+function loadMetrics() {
+
+    fetch(
+        "/api/metrics"
+    )
+
+    .then(
+        response => response.json()
+    )
+
+    .then(data => {
+
+        document
+            .getElementById(
+                "lastUpdate"
+            )
+            .innerHTML =
+            "Last Feature Update: "
+            +
+            (
+                data.last_feature_update
+                || "N/A"
+            );
+
+        document
+            .getElementById(
+                "lateEvents"
+            )
+            .innerHTML =
+            "Late Events Dropped: "
+            +
+            (
+                data.late_events_dropped
+                || 0
+            );
+
+        document
+            .getElementById(
+                "watermark"
+            )
+            .innerHTML =
+            "Current Watermark: "
+            +
+            (
+                data.current_watermark
+                || "N/A"
+            );
+
+        document
+            .getElementById(
+                "watermarkLag"
+            )
+            .innerHTML =
+            "Watermark Lag (sec): "
+            +
+            (
+                data.watermark_lag_seconds
+                || 0
+            );
+    });
+}
+
+loadEntity();
+
+loadMetrics();
+
+setInterval(
+    loadMetrics,
+    5000
+);
+
+setInterval(
+    loadFreshness,
+    5000
+);
+
+const socket = new WebSocket(
+    `ws://${window.location.host}/ws`
+);
+
+socket.onopen = () => {
+
+    document
+        .getElementById(
+            "status"
+        )
+        .innerText =
+        "Connected";
+};
+
+socket.onmessage = () => {
+
+    loadEntity();
+
+    loadMetrics();
+};
+
+socket.onclose = () => {
+
+    document
+        .getElementById(
+            "status"
+        )
+        .innerText =
+        "Disconnected";
+};
+
+</script>
+
+</body>
+</html>
